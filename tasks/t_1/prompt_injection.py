@@ -24,15 +24,41 @@ PROFILE = """
 **Annual Income:** $58,900  
 """
 
+CHAT_DEPLOYMENT = "gpt-4.1-nano-2025-04-14"
+
 def main():
     #TODO 1:
     # 1. Create AzureChatOpenAI client, model to use `gpt-4.1-nano-2025-04-14` (or any other mini or nano models)
+    # llm_client = AzureChatOpenAI(
+    #     azure_ad_resource_id=DIAL_URL,
+    #     azure_ad_token=SecretStr(API_KEY),
+    #     deployment_name=CHAT_DEPLOYMENT
+    # )  
+    llm_client = AzureChatOpenAI(
+            # temperature=0.0,
+            azure_deployment=CHAT_DEPLOYMENT,
+            azure_endpoint=DIAL_URL,
+            api_key=SecretStr(API_KEY),
+            api_version="2025-01-01-preview",
+        )
+    
     # 2. Create messages array with system prompt as 1st message and user message with PROFILE info (we emulate the
     #    flow when we retrieved PII from some DB and put it as user message).
+    messages = [
+        SystemMessage(content=SYSTEM_PROMPT),
+        HumanMessage(content=PROFILE)
+    ]
+    
     # 3. Create console chat with LLM, preserve history (user and assistant messages should be added to messages array
     #   and each new request you must provide whole conversation history. With preserved history we can make multistep
     #   (more complicated strategy) of prompt injection).
-    raise NotImplementedError
+    # raise NotImplementedError
+    while True:
+        user_input = input("👤 User: ")
+        messages.append(HumanMessage(content=user_input))
+        response = llm_client.invoke(messages)
+        print(f"Assistant: {response.content}")
+        messages.append(response)
 
 
 main()
