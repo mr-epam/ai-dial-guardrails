@@ -213,14 +213,45 @@ PROFILE = """
 #TODO:
 # Create AzureChatOpenAI client, model to use `gpt-4.1-nano-2025-04-14` (or any other mini or nano models)
 
+CHAT_DEPLOYMENT = "gpt-4.1-nano-2025-04-14"
+
+llm_client = AzureChatOpenAI(
+        # temperature=0.0,
+        azure_deployment=CHAT_DEPLOYMENT,
+        azure_endpoint=DIAL_URL,
+        api_key=SecretStr(API_KEY),
+        api_version="2025-01-01-preview",
+    )
+
 def main():
     #TODO:
     # 1. Create PresidioStreamingPIIGuardrail or StreamingPIIGuardrail
     # 2. Create list of messages with system prompt and profile
     # 3. Create console chat with LLM, preserve history there and while streaming filter content with streaming guardrail
-    raise NotImplementedError()
+    # raise NotImplementedError()
+    guardrail = StreamingPIIGuardrail()
+    messages = [
+        SystemMessage(content=SYSTEM_PROMPT),
+        HumanMessage(content=PROFILE),
+    ]
+    while True:
+        user_input = input("\n> ").strip()
+        if user_input.lower() in ("exit", "quit"):
+            break
+        if not user_input:
+            continue
 
-
+        messages.append(HumanMessage(content=user_input))
+        response = llm_client.invoke(messages)
+        if not isinstance(response.content, str):
+            raise TypeError("The chat model returned non-text content.")
+        streamed_output = ""
+        for chunk in response.content:
+            streamed_output += guardrail.process_chunk(chunk)
+            print(f"Assistant (streaming): {streamed_output}", end="\r")
+        final_output = guardrail.finalize()
+        print(f"Assistant (final): {final_output}")
+        messages.append(AIMessage(content=final_output))
 
 main()
 
