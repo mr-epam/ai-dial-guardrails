@@ -28,6 +28,15 @@ By completing these tasks, you will learn:
 ## 🔧 Setup
 
 1. **Install dependencies:**
+
+   ```bash
+   python -m venv .venv
+   ```
+
+   ```bash
+   .venv\Scripts\activate
+   ```    
+
    ```bash
    pip install -r requirements.txt
    ```
