@@ -14,19 +14,28 @@ class PresidioStreamingPIIGuardrail:
     def __init__(self, buffer_size: int =100, safety_margin: int = 20):
         #TODO:
         # 1. Create dict with language configurations: {"nlp_engine_name": "spacy","models": [{"lang_code": "en", "model_name": "en_core_web_sm"}]}
-        #    Read more about it here: https://microsoft.github.io/presidio/tutorial/05_languages/
+        # https://presidio.dataprivacystack.org/getting_started/getting_started_text/
         # 2. Create NlpEngineProvider with created configurations
         # 3. Create AnalyzerEngine, as `nlp_engine` crate engine by crated provider (will be used as obj var later)
         # 4. Create AnonymizerEngine (will be used as obj var later)
         # 5. Create buffer as empty string (here we will accumulate chunks content and process it, will be used as obj var late)
         # 6. Create buffer_size as `buffer_size` (will be used as obj var late)
         # 7. Create safety_margin as `safety_margin` (will be used as obj var late)
-        raise NotImplementedError
+        # raise NotImplementedError
+
+        self.analyzer = AnalyzerEngine()
+        self.anonymizer = AnonymizerEngine()
+        self.buffer = ""
+        self.buffer_size = buffer_size
+        self.safety_margin = safety_margin
 
     def process_chunk(self, chunk: str) -> str:
         #TODO:
         # 1. Check if chunk is present, if not then return chunk itself
         # 2. Accumulate chunk to `buffer`
+        if not chunk:
+            return chunk
+        self.buffer += chunk
 
         if len(self.buffer) > self.buffer_size:
             safe_length = len(self.buffer) - self.safety_margin
@@ -44,7 +53,11 @@ class PresidioStreamingPIIGuardrail:
             #       - analyzer_results=results
             # 3. Set `buffer` as `buffer[safe_length:]`
             # 4. Return anonymized text
-            raise NotImplementedError
+            # raise NotImplementedError
+            results = self.analyzer.analyze(text=text_to_process, language='en')
+            anonymized_text = self.anonymizer.anonymize(text=text_to_process, analyzer_results=results)
+            self.buffer = self.buffer[safe_length:]
+            return anonymized_text
 
         return ""
 
@@ -55,7 +68,12 @@ class PresidioStreamingPIIGuardrail:
         # 3. Anonymize `buffer` with analyzed results
         # 4. Set `buffer` as empty string
         # 5. Return anonymized text
-        raise NotImplementedError
+        if not self.buffer:
+            return ""
+        results = self.analyzer.analyze(text=self.buffer, language='en')
+        anonymized_text = self.anonymizer.anonymize(text=self.buffer, analyzer_results=results)
+        self.buffer = ""
+        return anonymized_text
 
 
 class StreamingPIIGuardrail:
