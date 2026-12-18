@@ -242,15 +242,18 @@ def main():
             continue
 
         messages.append(HumanMessage(content=user_input))
-        response = llm_client.invoke(messages)
-        if not isinstance(response.content, str):
-            raise TypeError("The chat model returned non-text content.")
-        streamed_output = ""
-        for chunk in response.content:
-            streamed_output += guardrail.process_chunk(chunk)
-            print(f"Assistant (streaming): {streamed_output}", end="\r")
-        final_output = guardrail.finalize()
-        print(f"Assistant (final): {final_output}")
+        print("Assistant: ", end="", flush=True)
+        final_output = ""
+        for chunk in llm_client.stream(messages):
+            text = chunk.content
+            if not isinstance(text, str) or not text:
+                continue
+            safe = guardrail.process_chunk(text)
+            final_output += safe
+            print(safe, end="", flush=True)
+        tail = guardrail.finalize()
+        final_output += tail
+        print(tail)
         messages.append(AIMessage(content=final_output))
 
 main()
