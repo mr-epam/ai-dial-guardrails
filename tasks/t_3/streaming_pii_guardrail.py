@@ -57,7 +57,7 @@ class PresidioStreamingPIIGuardrail:
             results = self.analyzer.analyze(text=text_to_process, language='en')
             anonymized_text = self.anonymizer.anonymize(text=text_to_process, analyzer_results=results)
             self.buffer = self.buffer[safe_length:]
-            return anonymized_text
+            return anonymized_text.text
 
         return ""
 
@@ -73,7 +73,7 @@ class PresidioStreamingPIIGuardrail:
         results = self.analyzer.analyze(text=self.buffer, language='en')
         anonymized_text = self.anonymizer.anonymize(text=self.buffer, analyzer_results=results)
         self.buffer = ""
-        return anonymized_text
+        return anonymized_text.text
 
 
 class StreamingPIIGuardrail:
@@ -229,7 +229,7 @@ def main():
     # 2. Create list of messages with system prompt and profile
     # 3. Create console chat with LLM, preserve history there and while streaming filter content with streaming guardrail
     # raise NotImplementedError()
-    guardrail = StreamingPIIGuardrail()
+    guardrail = PresidioStreamingPIIGuardrail()  # StreamingPIIGuardrail()
     messages = [
         SystemMessage(content=SYSTEM_PROMPT),
         HumanMessage(content=PROFILE),
